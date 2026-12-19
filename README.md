@@ -22,6 +22,8 @@ Open the [interactive API documentation](http://127.0.0.1:8000/docs).
 
 ### Run the frontend
 
+Use Set aside a trial to see which findings are removed and why. Click Undo exclusion to restore the baseline.
+
 Use Node.js 24. Keep FastAPI running on port 8000. In a second PowerShell window, run these commands from the repository root.
 
 ```powershell
