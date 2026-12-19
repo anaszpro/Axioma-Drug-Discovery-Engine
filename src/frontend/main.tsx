@@ -18,11 +18,24 @@ type EvidenceResult = {
 type Comparison = {
   included: EvidenceResult[];
   included_trial_ids: string[];
+  removed: (EvidenceResult & { removal_reason: string })[];
+};
+
+type LoadResult =
+  | { trialId: string; comparison: Comparison; error?: never }
+  | { trialId: string; error: string; comparison?: never };
+
+const TRIAL_NAMES: Record<string, string> = {
+  NCT01335464: "INPULSIS-1",
+  NCT01335477: "INPULSIS-2",
 };
 
 function EvidenceScreen() {
-  const [comparison, setComparison] = useState<Comparison | null>(null);
-  const [error, setError] = useState("");
+  const [excludedTrialId, setExcludedTrialId] = useState("");
+  const [loaded, setLoaded] = useState<LoadResult | null>(null);
+  const current = loaded?.trialId === excludedTrialId ? loaded : null;
+  const comparison = current?.comparison;
+  const error = current?.error;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,6 +43,9 @@ function EvidenceScreen() {
       medicine: "Nintedanib",
       outcome_id: "fvc_annual_rate",
     });
+    if (excludedTrialId) {
+      query.set("excluded_trial_id", excludedTrialId);
+    }
 
     async function loadEvidence() {
       try {
@@ -40,17 +56,22 @@ function EvidenceScreen() {
           throw new Error(`Could not load evidence (HTTP ${response.status}).`);
         }
         const data: Comparison = await response.json();
-        setComparison(data);
+        if (!controller.signal.aborted) {
+          setLoaded({ trialId: excludedTrialId, comparison: data });
+        }
       } catch (cause) {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : "Could not load evidence.");
+          setLoaded({
+            trialId: excludedTrialId,
+            error: cause instanceof Error ? cause.message : "Could not load evidence.",
+          });
         }
       }
     }
 
     void loadEvidence();
     return () => controller.abort();
-  }, []);
+  }, [excludedTrialId]);
 
   return (
     <main>
@@ -60,12 +81,33 @@ function EvidenceScreen() {
         <p>Nintedanib vs placebo · Annual rate of change in forced vital capacity</p>
       </header>
 
+      <div className="trial-controls">
+        <label htmlFor="excluded-trial">Set aside a trial</label>
+        <select
+          id="excluded-trial"
+          value={excludedTrialId}
+          onChange={(event) => setExcludedTrialId(event.target.value)}
+        >
+          <option value="">No trial set aside</option>
+          {Object.entries(TRIAL_NAMES).map(([id, name]) => (
+            <option key={id} value={id}>{name}</option>
+          ))}
+        </select>
+        <button type="button" disabled={!excludedTrialId} onClick={() => setExcludedTrialId("")}>
+          Undo exclusion
+        </button>
+      </div>
+
       {error && <p role="alert">{error}</p>}
       {!error && !comparison && <p role="status">Loading evidence…</p>}
 
       {comparison && (
         <>
-          <p>{comparison.included.length} findings from {comparison.included_trial_ids.length} distinct trials</p>
+          <p role="status">
+            {comparison.included.length} {comparison.included.length === 1 ? "finding" : "findings"}
+            {" from "}
+            {comparison.included_trial_ids.length} distinct {comparison.included_trial_ids.length === 1 ? "trial" : "trials"}
+          </p>
           <div className="results">
             <table>
               <thead>
@@ -77,12 +119,15 @@ function EvidenceScreen() {
                 </tr>
               </thead>
               <tbody>
+                {comparison.included.length === 0 && (
+                  <tr><td colSpan={4}>No findings remain for this outcome.</td></tr>
+                )}
                 {comparison.included.map((result) => (
                   <tr key={result.result_id}>
                     <td>
                       {result.trial_ids.map((id) => (
                         <div key={id}>
-                          <a href={`https://clinicaltrials.gov/study/${encodeURIComponent(id)}`}>{id}</a>
+                          <a href={`https://clinicaltrials.gov/study/${encodeURIComponent(id)}`}>{TRIAL_NAMES[id] ?? id}</a>
                         </div>
                       ))}
                     </td>
@@ -104,6 +149,21 @@ function EvidenceScreen() {
               </tbody>
             </table>
           </div>
+          {comparison.removed.length > 0 && (
+            <section aria-labelledby="removed-findings">
+              <h2 id="removed-findings">Removed findings</h2>
+              <ul>
+                {comparison.removed.map((result) => (
+                  <li key={result.result_id}>
+                    <strong>{result.trial_ids.map((id) => TRIAL_NAMES[id] ?? id).join(" + ")}</strong>
+                    {" · "}
+                    <a href={result.publication_url}>{result.publication_title}</a>
+                    <small>{result.source_location} · {result.removal_reason}</small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </main>
