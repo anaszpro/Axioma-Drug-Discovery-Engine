@@ -1,0 +1,5 @@
+result_id,publication_pmid,outcome_id,comparator,follow_up_weeks,effect_measure,unit,treatment_estimate,comparator_estimate,effect_estimate,confidence_level_percent,ci_lower,ci_upper,p_value,source_location
+inpulsis1_fvc_rate,24836310,fvc_annual_rate,Placebo,52,Adjusted difference in annual FVC change,mL/year,-114.7,-239.9,125.3,95,77.7,172.8,<0.001,Figure 1A
+
+inpulsis2_fvc_rate,24836310,fvc_annual_rate,Placebo,52,Adjusted difference in annual FVC change,mL/year,-113.6,-207.3,93.7,95,44.8,142.7,<0.001,Figure 1C
+inpulsis_pooled_fvc_rate,26393389,fvc_annual_rate,Placebo,52,Adjusted difference in annual FVC change,mL/year,,,109.9,95,75.9,144.0,,Figure 1 (overall pooled population)

@@ -1,1 +1,29 @@
 # Axioma
+
+Axioma helps researchers trace published results to their underlying clinical trials and see which findings remain when one trial is set aside. The current backend covers published lung-function findings for nintedanib versus placebo in INPULSIS-1 and INPULSIS-2.
+
+## Run locally
+
+Use Python 3.13. Run these commands in PowerShell from the repository root.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe .\src\import_evidence.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+Open the [interactive API documentation](http://127.0.0.1:8000/docs).
+
+## Evidence API
+
+`GET /api/evidence` takes `medicine` and `outcome_id`. For the current dataset, use `Nintedanib` and `fvc_annual_rate`. To set aside INPULSIS-2, add `excluded_trial_id=NCT01335477`. The response lists included findings, removed findings with reasons, and the distinct trials still represented.
+
+## Architecture
+
+A Python importer validates the curated CSVs in `data/curated/` and builds SQLite. FastAPI reads SQLite and uses the comparison logic in `src/evidence.py`. The tests cover lookup and citations, trial exclusion and undo, invalid trial IDs, and an empty comparison.
+
+## Contributions
+
+[anaszpro](https://github.com/anaszpro) implemented and verified the current backend milestone with Codex assistance for source verification, code guidance, and test review.
