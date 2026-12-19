@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 data/evidence.sqlite3
+src/frontend/node_modules/
+src/frontend/dist/

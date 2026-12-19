@@ -20,6 +20,18 @@ Open the [interactive API documentation](http://127.0.0.1:8000/docs).
 
 `GET /api/evidence` takes `medicine` and `outcome_id`. For the current dataset, use `Nintedanib` and `fvc_annual_rate`. To set aside INPULSIS-2, add `excluded_trial_id=NCT01335477`. The response lists included findings, removed findings with reasons, and the distinct trials still represented.
 
+### Run the frontend
+
+Use Node.js 24. Keep FastAPI running on port 8000. In a second PowerShell window, run these commands from the repository root.
+
+```powershell
+Set-Location .\src\frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [Axioma](http://127.0.0.1:5173/). The baseline screen shows the three published lung-function findings and their source links. Run `npm.cmd run build` in the frontend folder to check TypeScript and build the site.
+
 ## Architecture
 
 A Python importer validates the curated CSVs in `data/curated/` and builds SQLite. FastAPI reads SQLite and uses the comparison logic in `src/evidence.py`. The tests cover lookup and citations, trial exclusion and undo, invalid trial IDs, and an empty comparison.
