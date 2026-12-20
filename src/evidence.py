@@ -6,14 +6,33 @@ from pathlib import Path
 class UnknownTrialError(ValueError):
     """The trial ID is unknown for the selected medicine."""
 
+def _open_evidence(database: Path) -> sqlite3.Connection:
+    uri = f"{database.resolve().as_uri()}?mode=ro"
+    return sqlite3.connect(uri, uri=True)
+
+
+def has_evidence(database: Path) -> bool:
+    with closing(_open_evidence(database)) as db:
+        result = db.execute("""
+            SELECT 1
+            FROM results AS r
+            JOIN outcomes AS o ON o.outcome_id = r.outcome_id
+            JOIN publications AS p ON p.publication_pmid = r.publication_pmid
+            JOIN result_trials AS l ON l.result_id = r.result_id
+            JOIN trials AS t ON t.trial_id = l.trial_id
+            LIMIT 1
+        """).fetchone()
+    return result is not None
+
+
 def compare_evidence(
+    
     database: Path,
     medicine: str,
     outcome_id: str,
     excluded_trial_id: str | None = None,
 ) -> dict:
-    uri = f"{database.resolve().as_uri()}?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as db:
+    with closing(_open_evidence(database)) as db:
         db.row_factory = sqlite3.Row
         if excluded_trial_id is not None:
             trial = db.execute(
