@@ -5,4 +5,4 @@ resources:
 images:
 - name: axioma
   newName: ghcr.io/anaszpro/axioma-drug-discovery-engine
-  newTag: acfab91159afb66d53b2ddae5312d516bc7c9448
+  newTag: 9cb200273f3f92e4756a2d343d88400ff37905e5
