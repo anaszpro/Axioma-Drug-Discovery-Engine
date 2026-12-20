@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from .evidence import UnknownTrialError, compare_evidence, has_evidence
 
 DATABASE = Path(__file__).resolve().parents[1] / "data" / "evidence.sqlite3"
-APP_VERSION = "v0.1.0"
+APP_VERSION = "v0.1.1"
 
 app = FastAPI(title="Axioma", version=APP_VERSION)
 
