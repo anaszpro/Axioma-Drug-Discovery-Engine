@@ -31,6 +31,10 @@ kubectl --context kind-axioma -n axioma rollout status deployment/axioma
 
 Open [Axioma](http://127.0.0.1:18081/) or check the [running version](http://127.0.0.1:18081/api/version).
 
+## Live delivery
+
+After a reviewed merge to `main`, GitHub Actions checks the code, scans and publishes a commit-tagged image to GHCR, and updates the `deploy` branch. Flux watches that branch and rolls out the image to Kind. Actions verifies the deployed commit at the [public version endpoint](https://tuff15.tail236c98.ts.net/api/version).
+
 ## Run locally
 
 Use Python 3.13. Run these commands in PowerShell from the repository root.
@@ -76,3 +80,5 @@ A Python importer validates the curated CSVs in `data/curated/` and builds SQLit
 ## Contributions
 
 [anaszpro](https://github.com/anaszpro) implemented and verified the current backend milestone with Codex assistance for source verification, code guidance, and test review.
+
+[Kaleem205](https://github.com/Kaleem205) configured and verified the Kind deployment, GitHub Actions checks and image publishing, and Flux sync.

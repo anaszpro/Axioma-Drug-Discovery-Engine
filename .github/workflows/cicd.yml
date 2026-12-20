@@ -55,6 +55,8 @@ jobs:
     name: Build, scan, and publish image
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: checks
+    outputs:
+      image_ref: ${{ steps.image.outputs.ref }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -101,3 +103,69 @@ jobs:
           printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE_REF"
           printf 'Published `%s`\n' "$IMAGE_REF" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy with Flux and verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    concurrency:
+      group: axioma-live-deployment
+      queue: max
+    steps:
+      - name: Check out the deployment branch
+        uses: actions/checkout@v6
+        with:
+          ref: deploy
+
+      - name: Update the deployment branch
+        id: update
+        shell: bash
+        env:
+          IMAGE_REF: ${{ needs.publish.outputs.image_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "Skipping deployment because a newer commit is on main."
+            exit 0
+          fi
+
+          git restore --source=FETCH_HEAD -- k8s/app.yaml
+          (cd k8s && kustomize edit set image "axioma=$IMAGE_REF")
+          kustomize build k8s | yq -e '
+            select(.kind == "Deployment" and .metadata.name == "axioma") |
+            .spec.template.spec.containers[] |
+            select(.name == "app") |
+            .image == strenv(IMAGE_REF)
+          '
+
+          git add -- k8s/app.yaml k8s/kustomization.yaml
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Deploy Axioma $GITHUB_SHA"
+            git push origin HEAD:refs/heads/deploy
+          fi
+          echo "verify=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the public build
+        if: steps.update.outputs.verify == 'true'
+        shell: bash
+        env:
+          VERSION_URL: https://tuff15.tail236c98.ts.net/api/version
+        run: |
+          for attempt in {1..30}; do
+            if live_sha="$(curl -fsS --max-time 8 "$VERSION_URL" | jq -er '.commit_sha')" \
+              && [[ "$live_sha" == "$GITHUB_SHA" ]]; then
+              printf 'Verified public build `%s`\n' "$live_sha" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt $attempt/30. Waiting for $GITHUB_SHA."
+            sleep 10
+          done
+
+          echo "::error::The public version endpoint did not report $GITHUB_SHA."
+          exit 1
