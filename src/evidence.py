@@ -3,6 +3,8 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+
+
 class UnknownTrialError(ValueError):
     """The trial ID is unknown for the selected medicine."""
 
