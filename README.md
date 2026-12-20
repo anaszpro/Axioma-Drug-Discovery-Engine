@@ -16,6 +16,21 @@ Open [Axioma](http://127.0.0.1:18080/). To stop the app, run:
 docker compose down
 ```
 
+## Run on local Kubernetes
+
+With Docker Desktop running and Kind and `kubectl` installed, run these commands from the repository root to create a fresh cluster and deploy Axioma:
+
+```powershell
+kind create cluster --name axioma --config k8s/kind-config.yml --wait 5m
+$axiomaBuildSha = git rev-parse HEAD
+docker build --build-arg "AXIOMA_BUILD_SHA=$axiomaBuildSha" -t axioma:kind-dev -f docker/Dockerfile .
+kind load docker-image axioma:kind-dev --name axioma
+kubectl --context kind-axioma apply -f k8s/app.yaml
+kubectl --context kind-axioma -n axioma rollout status deployment/axioma
+```
+
+Open [Axioma](http://127.0.0.1:18081/) or check the [running version](http://127.0.0.1:18081/api/version).
+
 ## Run locally
 
 Use Python 3.13. Run these commands in PowerShell from the repository root.
