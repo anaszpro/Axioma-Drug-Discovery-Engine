@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - app.yaml
+images:
+  - name: axioma
+    newName: ghcr.io/anaszpro/axioma-drug-discovery-engine
+    newTag: "40db3e82103614374b987954cbb77f1676870b7b"
