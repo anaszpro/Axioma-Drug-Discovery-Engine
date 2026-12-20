@@ -31,6 +31,7 @@ const TRIAL_NAMES: Record<string, string> = {
 };
 
 function EvidenceScreen() {
+    const [appVersion, setAppVersion] = useState("Loading…");
   const [excludedTrialId, setExcludedTrialId] = useState("");
   const [loaded, setLoaded] = useState<LoadResult | null>(null);
   const current = loaded?.trialId === excludedTrialId ? loaded : null;
@@ -72,6 +73,29 @@ function EvidenceScreen() {
     void loadEvidence();
     return () => controller.abort();
   }, [excludedTrialId]);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadVersion() {
+      try {
+        const response = await fetch("/api/version", { signal: controller.signal });
+        if (!response.ok) {
+          throw new Error("Version endpoint unavailable.");
+        }
+        const data: { version: string } = await response.json();
+        if (!controller.signal.aborted) {
+          setAppVersion(data.version);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setAppVersion("Unavailable");
+        }
+      }
+    }
+
+    void loadVersion();
+    return () => controller.abort();
+  }, []);
 
   return (
     <main>
@@ -166,6 +190,7 @@ function EvidenceScreen() {
           )}
         </>
       )}
+            <footer><small>App Version: {appVersion}</small></footer>
     </main>
   );
 }

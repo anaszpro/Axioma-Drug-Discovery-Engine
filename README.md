@@ -34,6 +34,12 @@ npm.cmd run dev
 
 Open [Axioma](http://127.0.0.1:5173/). The baseline screen shows the three published lung-function findings and their source links. Run `npm.cmd run build` in the frontend folder to check TypeScript and build the site.
 
+## Operational endpoints
+
+- `GET /health/live` checks that the API responds.
+- `GET /health/ready` checks that SQLite can serve linked evidence. It returns HTTP 503 when evidence is unavailable.
+- `GET /api/version` returns the visible app version and the build commit ID. Local runs report `dev` unless `AXIOMA_BUILD_SHA` is supplied.
+
 ## Architecture
 
 A Python importer validates the curated CSVs in `data/curated/` and builds SQLite. FastAPI reads SQLite and uses the comparison logic in `src/evidence.py`. The tests cover lookup and citations, trial exclusion and undo, invalid trial IDs, and an empty comparison.
