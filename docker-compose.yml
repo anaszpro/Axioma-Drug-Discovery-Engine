@@ -1,0 +1,9 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        AXIOMA_BUILD_SHA: "${AXIOMA_BUILD_SHA:-dev}"
+    ports:
+      - "127.0.0.1:18080:8000"

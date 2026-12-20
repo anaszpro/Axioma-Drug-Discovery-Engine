@@ -3,6 +3,7 @@ import sqlite3
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
 from .evidence import UnknownTrialError, compare_evidence, has_evidence
 
@@ -44,3 +45,8 @@ def get_evidence(
         return compare_evidence(DATABASE, medicine, outcome_id, excluded_trial_id)
     except UnknownTrialError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
+
+FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
+
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

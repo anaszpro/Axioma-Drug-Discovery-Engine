@@ -2,6 +2,20 @@
 
 Axioma helps researchers trace published results to their underlying clinical trials and see which findings remain when one trial is set aside. The current backend covers published lung-function findings for nintedanib versus placebo in INPULSIS-1 and INPULSIS-2.
 
+## Run with Docker
+
+Start Docker Desktop, then run this from the repository root:
+
+```powershell
+docker compose up --build --wait
+```
+
+Open [Axioma](http://127.0.0.1:18080/). To stop the app, run:
+
+```powershell
+docker compose down
+```
+
 ## Run locally
 
 Use Python 3.13. Run these commands in PowerShell from the repository root.
