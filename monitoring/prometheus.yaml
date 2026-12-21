@@ -3,6 +3,8 @@ kind: PodMonitor
 metadata:
   name: axioma
   namespace: monitoring
+  labels:
+    release: axioma-monitoring
 spec:
   namespaceSelector:
     matchNames: [axioma]

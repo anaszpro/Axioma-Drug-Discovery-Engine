@@ -33,7 +33,9 @@ prometheus:
     evaluationInterval: 15s
     retention: 3d
     retentionSize: 1GB
-    podMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelector:
+      matchLabels:
+        release: axioma-monitoring
     ruleSelectorNilUsesHelmValues: false
     storageSpec:
       volumeClaimTemplate:
