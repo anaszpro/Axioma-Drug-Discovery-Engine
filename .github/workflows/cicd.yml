@@ -38,6 +38,11 @@ jobs:
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
 
+      - name: Validate monitoring manifests and dashboard JSON
+        run: |
+          kubectl kustomize monitoring > /dev/null
+          python -m json.tool monitoring/axioma-dashboard.json > /dev/null
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:

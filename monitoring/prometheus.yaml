@@ -1,0 +1,37 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: axioma
+  namespace: monitoring
+  labels:
+    release: axioma-monitoring
+spec:
+  namespaceSelector:
+    matchNames: [axioma]
+  selector:
+    matchLabels:
+      app: axioma
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      relabelings:
+        - targetLabel: job
+          replacement: axioma
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: axioma
+  namespace: monitoring
+spec:
+  groups:
+    - name: axioma-availability
+      rules:
+        - alert: AxiomaMetricsUnavailable
+          expr: up{job="axioma"} == 0 or absent(up{job="axioma"})
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Axioma metrics are unavailable
+            description: Prometheus has lost an Axioma replica's metrics or has no Axioma scrape targets.

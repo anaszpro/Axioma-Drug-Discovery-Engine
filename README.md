@@ -72,6 +72,33 @@ Open [Axioma](http://127.0.0.1:5173/). The baseline screen shows the three publi
 - `GET /health/live` checks that the API responds.
 - `GET /health/ready` checks that SQLite can serve linked evidence. It returns HTTP 503 when evidence is unavailable.
 - `GET /api/version` returns the visible app version and the build commit ID. Local runs report `dev` unless `AXIOMA_BUILD_SHA` is supplied.
+- `GET /metrics` exposes Prometheus request counts, latency, status codes, and the number of successful trial exclusions. Request metrics group by route and status code.
+
+## Observability
+
+With Axioma running on Kind, install the monitoring stack using Helm and `kubectl` from the repository root. The Helm chart supplies Prometheus, Alertmanager, Grafana, and Kubernetes metrics collectors. Alloy collects the Axioma pods' logs through the Kubernetes API and sends them to Loki. Prometheus and Loki retain up to three days locally.
+
+```powershell
+.\monitoring\install.ps1
+kubectl --context kind-axioma -n monitoring get pods
+```
+
+Open a PowerShell window for the Grafana port-forward, which makes the cluster service available on your laptop.
+
+```powershell
+kubectl --context kind-axioma -n monitoring port-forward svc/axioma-monitoring-grafana 13000:80
+```
+
+Open [Grafana](http://127.0.0.1:13000/) and sign in as `admin`. Retrieve the generated password locally in a second PowerShell window.
+
+```powershell
+$grafanaSecret = kubectl --context kind-axioma -n monitoring get secret axioma-monitoring-grafana -o jsonpath='{.data.admin-password}'
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($grafanaSecret))
+```
+
+Under **Dashboards**, open **Axioma observability**. The [dashboard JSON](monitoring/axioma-dashboard.json) is also the export for submission. In Axioma, set aside INPULSIS-2 and watch the **Trial exclusions** panel. Enter `trial_exclusion` in the dashboard's **Log contains** field to find the completed request, including the trial ID and the included and removed counts. Allow a scrape interval or two for the new sample to arrive.
+
+The `AxiomaMetricsUnavailable` alert fires after one minute of a failed or missing app scrape target. To exercise it, use a disposable Kind cluster with this stack and the app installed. Scale the test Axioma Deployment to zero, wait for the alert to fire, then restore two replicas and confirm it clears in Prometheus. The alert is visible in Prometheus and Alertmanager. The default receiver is local to the stack. Alloy implements the pod-log collection proposed as the Promtail replacement for submission.
 
 ## Architecture
 
@@ -82,3 +109,5 @@ A Python importer validates the curated CSVs in `data/curated/` and builds SQLit
 [anaszpro](https://github.com/anaszpro) implemented and verified the current backend milestone with Codex assistance for source verification, code guidance, and test review.
 
 [Kaleem205](https://github.com/Kaleem205) configured and verified the Kind deployment, GitHub Actions checks and image publishing, and Flux sync.
+
+Codex implemented the application metrics, Prometheus and Alertmanager setup, Alloy and Loki log collection, and Grafana dashboard after Arbaz handed over the observability work.
