@@ -110,4 +110,4 @@ A Python importer validates the curated CSVs in `data/curated/` and builds SQLit
 
 [Kaleem205](https://github.com/Kaleem205) configured and verified the Kind deployment, GitHub Actions checks and image publishing, and Flux sync.
 
-Codex implemented the application metrics, Prometheus and Alertmanager setup, Alloy and Loki log collection, and Grafana dashboard after Arbaz handed over the observability work.
+[ArbazKhalid3](https://github.com/ArbazKhalid3) coordinated the observability handoff.
