@@ -22,7 +22,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.txt ./
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
-COPY src/api.py src/evidence.py src/
+COPY src/api.py src/evidence.py src/telemetry.py src/
 COPY --from=frontend /build/frontend/dist/ src/frontend/dist/
 COPY --from=evidence /build/data/evidence.sqlite3 data/evidence.sqlite3
 RUN chmod 0755 /app/data && chmod 0444 /app/data/evidence.sqlite3
